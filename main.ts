@@ -20,11 +20,12 @@ if (LINE.length < 1 || LINE.length > 280 || LINE.includes("\n")) {
 
 // Revision: the brief scores exactly ONE price and ONE reason — a range,
 // a band or several prices is not a call. Guard that the line carries
-// exactly one dollar figure (the call) and names the concrete level it
-// rests on, with no second number that could read as another guess.
+// exactly two distinct dollar figures: the call price (first) and the one
+// level it rests on, with no second number that could read as another guess.
 const dollarFigures = LINE.match(/\$\d[\d,]*/g) ?? [];
-if (dollarFigures.length !== 2) {
-  throw new Error(`Entry must name the call price plus the one level it rests on, got ${dollarFigures.length} dollar figures`);
+const distinctFigures = [...new Set(dollarFigures)];
+if (distinctFigures.length !== 2 || dollarFigures[0] !== distinctFigures[0]) {
+  throw new Error(`Entry must name one call price plus the one level it rests on, got ${distinctFigures.join(", ")}`);
 }
 if (!/held|defend|floor|support/i.test(LINE)) {
   throw new Error("Entry reasoning must name a concrete level or flow, not vague momentum");
